@@ -25,8 +25,14 @@ public sealed class RedisStudentLock(IConnectionMultiplexer redis, ILogger<Redis
     /// <summary>Auto-expiry, so a crashed instance cannot leave a student locked for ever.</summary>
     private static readonly TimeSpan LockTtl = TimeSpan.FromSeconds(15);
 
-    /// <summary>How long a request queues before falling through to the database row lock.</summary>
-    private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(5);
+    /// <summary>
+    /// How long a request queues here before falling through to the database row lock.
+    /// Kept short on purpose: polling a Redis key is not a fair queue, so under extreme contention
+    /// one unlucky request can be overtaken again and again. (The first load test, with a 5 s wait
+    /// and a fixed retry delay, showed exactly that: a 5.6 s outlier.) PostgreSQL's row-lock queue
+    /// IS fair, so a request that has waited this long is better off there.
+    /// </summary>
+    private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(1.5);
 
     /// <summary>Delete the key only if we still own it - never release somebody else's lock.</summary>
     private const string ReleaseScript =
@@ -46,7 +52,7 @@ public sealed class RedisStudentLock(IConnectionMultiplexer redis, ILogger<Redis
         try
         {
             var db = redis.GetDatabase();
-            while (true)
+            for (var attempt = 0; ; attempt++)
             {
                 // SET key token NX PX ttl - atomic "take it if nobody has it".
                 if (await db.StringSetAsync(key, token, LockTtl, When.NotExists))
@@ -61,8 +67,10 @@ public sealed class RedisStudentLock(IConnectionMultiplexer redis, ILogger<Redis
                     return NoLock.Instance;
                 }
 
-                // Jitter stops a crowd of waiters from retrying in step with each other.
-                await Task.Delay(Random.Shared.Next(10, 30), cancellationToken);
+                // The holder normally finishes within a few milliseconds, so retry quickly at first and
+                // back off (2, 4, 8 ... 32 ms). Jitter stops a crowd of waiters from retrying in step.
+                var ceiling = Math.Min(2 << Math.Min(attempt, 4), 32);
+                await Task.Delay(Random.Shared.Next(ceiling / 2, ceiling + 1), cancellationToken);
             }
         }
         catch (Exception ex) when (ex is RedisException or TimeoutException)
