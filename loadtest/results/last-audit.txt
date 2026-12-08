@@ -1,0 +1,31 @@
+1. Branches whose receipt serials have a gap or a duplicate (expect 0 rows)
+ code | receipts | first_serial | last_serial 
+------+----------+--------------+-------------
+(0 rows)
+
+2. Branches whose counter disagrees with the receipts actually issued (expect 0 rows)
+ code | last_seq | receipts 
+------+----------+----------
+(0 rows)
+
+3. Students whose stored total_paid differs from their payments not reversed, or who are over-collected (expect 0 rows)
+ id | total_payable | total_paid | ledger_paid 
+----+---------------+------------+-------------
+(0 rows)
+
+4. Payments reversed more than once (expect 0 rows)
+ payment_id | count 
+------------+-------
+(0 rows)
+
+5. Receipt numbers that do not match their branch code and serial (expect 0 rows)
+ id | receipt_no 
+----+------------
+(0 rows)
+
+Totals
+ students | payments | reversals | taka_received | taka_reversed 
+----------+----------+-----------+---------------+---------------
+      807 |    11053 |       895 |       5059299 |         44750
+(1 row)
+

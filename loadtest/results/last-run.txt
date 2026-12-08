@@ -1,0 +1,69 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: loadtest/payments.js
+        output: -
+     scenarios: (100.00%) 4 scenarios, 266 max VUs, 2m5s max duration (incl. graceful stop):
+              * steady: 50.00 iterations/s for 30s (maxVUs: 20-200, exec: counterPayment, gracefulStop: 30s)
+              * hot_student: 400 iterations shared among 20 VUs (maxDuration: 1m0s, exec: hotStudent, startTime: 35s, gracefulStop: 30s)
+              * reversals: 6 looping VUs for 40s (exec: payThenReverseTwice, startTime: 35s, gracefulStop: 30s)
+              * rush: 40 looping VUs for 40s (exec: counterPayment, startTime: 35s, gracefulStop: 30s)
+time="2026-12-08T11:52:52+06:00" level=info msg="Branch 101: 5506 receipts, serials 1..5506, collected 2480260, reversed 27750" source=console
+time="2026-12-08T11:52:52+06:00" level=info msg="Branch 102: 5547 receipts, serials 1..5547, collected 2579039, reversed 17000" source=console
+time="2026-12-08T11:52:57+06:00" level=info msg="Hot student: 100 payments, paid 10000 of 10000" source=console
+time="2026-12-08T11:52:57+06:00" level=info msg="Audited 807 students (1 fully paid) and 11053 receipts" source=console
+  █ THRESHOLDS 
+    dropped_iterations
+    ✓ 'count==0' count=0
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+    integrity_violations
+    ✓ 'count==0' count=0
+    payment_duration{scenario:hot_student}
+    ✓ 'max<10000' max=3.52s
+    payment_duration{scenario:reversals}
+    ✓ 'p(95)<1500' p(95)=741.98ms
+    payment_duration{scenario:rush}
+    ✓ 'p(95)<1500' p(95)=598.33ms
+    payment_duration{scenario:steady}
+    ✓ 'p(95)<200' p(95)=18.08ms
+    ✓ 'p(99)<500' p(99)=34.58ms
+    unexpected_responses
+    ✓ 'count==0' count=0
+  █ TOTAL RESULTS 
+    checks_total.......: 3225    34.029982/s
+    checks_succeeded...: 100.00% 3225 out of 3225
+    checks_failed......: 0.00%   0 out of 3225
+    ✓ double click is applied at most once
+    ✓ double click returns one receipt number
+    ✓ a payment is reversed exactly once
+    CUSTOM
+    double_clicks_absorbed...........: 1014   10.69966/s
+    integrity_violations.............: 0      0/s
+    payment_duration.................: avg=161.2ms  min=4.64ms  med=55.34ms  max=3.52s    p(90)=415.54ms p(95)=621.34ms
+      { scenario:hot_student }.......: avg=719.84ms min=7.93ms  med=140.76ms max=3.52s    p(90)=2.6s     p(95)=2.9s    
+      { scenario:reversals }.........: avg=185.65ms min=11.17ms med=81.87ms  max=2.37s    p(90)=482.55ms p(95)=741.98ms
+      { scenario:rush }..............: avg=159.12ms min=5.64ms  med=71.5ms   max=3.3s     p(90)=423.23ms p(95)=598.33ms
+      { scenario:steady }............: avg=11.57ms  min=4.64ms  med=9.71ms   max=131.63ms p(90)=16.14ms  p(95)=18.08ms 
+    payments_accepted................: 11053  116.63051/s
+    payments_refused_over_due........: 1639   17.294617/s
+    reversals_done...................: 895    9.44398/s
+    reversals_refused_as_duplicate...: 895    9.44398/s
+    unexpected_responses.............: 0      0/s
+    HTTP
+    http_req_duration................: avg=135.96ms min=3.85ms  med=37.71ms  max=3.52s    p(90)=361.93ms p(95)=561.92ms
+      { expected_response:true }.....: avg=135.96ms min=3.85ms  med=37.71ms  max=3.52s    p(90)=361.93ms p(95)=561.92ms
+    http_req_failed..................: 0.00%  0 out of 17418
+    http_reqs........................: 17418  183.79356/s
+    EXECUTION
+    dropped_iterations...............: 0      0/s
+    iteration_duration...............: avg=167.29ms min=4.64ms  med=61.21ms  max=3.52s    p(90)=426.6ms  p(95)=636.25ms
+    iterations.......................: 12843  135.518469/s
+    vus..............................: 0      min=0          max=66
+    vus_max..........................: 86     min=86         max=86
+    NETWORK
+    data_received....................: 15 MB  155 kB/s
+    data_sent........................: 3.1 MB 33 kB/s
