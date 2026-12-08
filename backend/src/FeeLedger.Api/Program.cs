@@ -74,9 +74,15 @@ builder.Services
         {
             var errors = context.ModelState
                 .Where(entry => entry.Value is { Errors.Count: > 0 })
-                .ToDictionary(
-                    entry => FieldName(entry.Key),
-                    entry => new[] { "This value is missing or not in the expected format." });
+                .Select(entry => FieldName(entry.Key))
+                .Distinct()
+                .ToDictionary(field => field, _ => new[] { "This value is missing or not in the expected format." });
+
+            // The framework adds a generic "body is required" entry next to the real one; keep only the precise field.
+            if (errors.Count > 1)
+            {
+                errors.Remove("body");
+            }
 
             var problem = Problems.Create(StatusCodes.Status400BadRequest, "validation_failed", "Invalid input",
                 "The request could not be understood. Please check the values and try again.");

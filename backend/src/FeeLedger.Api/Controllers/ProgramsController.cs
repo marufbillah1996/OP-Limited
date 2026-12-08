@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace FeeLedger.Api.Controllers;
 
 [ApiController]
-[Produces("application/json")]
 public sealed class ProgramsController(CatalogService catalog) : ControllerBase
 {
     /// <summary>Create a program together with its courses.</summary>

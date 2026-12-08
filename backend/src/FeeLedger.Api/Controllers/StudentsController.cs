@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace FeeLedger.Api.Controllers;
 
 [ApiController]
-[Produces("application/json")]
 public sealed class StudentsController(StudentService students, PaymentService payments) : ControllerBase
 {
     public const string TotalCountHeader = "X-Total-Count";

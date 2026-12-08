@@ -6,7 +6,6 @@ namespace FeeLedger.Api.Controllers;
 
 [ApiController]
 [Route("branches")]
-[Produces("application/json")]
 public sealed class BranchesController(CatalogService catalog, ReportService reports) : ControllerBase
 {
     /// <summary>Create a branch. The server assigns its three-digit receipt code.</summary>
