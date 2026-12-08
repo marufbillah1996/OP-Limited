@@ -1,0 +1,16 @@
+# Local development: publish PostgreSQL and Redis to the host so the backend can be started
+# with `dotnet run` and the UI with `npm run dev`.
+#
+#     docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres redis
+#
+# If 5432 or 6379 is already taken on your machine, set POSTGRES_PORT / REDIS_PORT in a .env
+# file (see .env.example) and use the same ports in the backend's connection strings.
+
+services:
+  postgres:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    ports:
+      - "${REDIS_PORT:-6379}:6379"

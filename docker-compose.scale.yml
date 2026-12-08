@@ -1,0 +1,23 @@
+# Production-like run: THREE backend instances behind a round-robin load balancer, all sharing
+# one PostgreSQL and one Redis. Used to prove the concurrency rules hold across instances
+# (see loadtest/ and the load-test section of the README).
+#
+#     docker compose -f docker-compose.yml -f docker-compose.scale.yml up --build
+#
+# The backend is still reached at http://localhost:8080 - now through the load balancer.
+
+services:
+  backend:
+    ports: !reset []
+    deploy:
+      replicas: 3
+
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./deploy/nginx-lb.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped

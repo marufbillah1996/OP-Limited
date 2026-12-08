@@ -1,0 +1,27 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Runtime configuration: the backend URL comes from the container's API_BASE_URL variable,
+    # so the same image can be pointed at any backend without rebuilding.
+    location = /config.js {
+        default_type application/javascript;
+        add_header Cache-Control "no-store";
+        return 200 'window.__APP_CONFIG__ = { apiBaseUrl: "${API_BASE_URL}" };';
+    }
+
+    # File names contain a content hash, so they can be cached for ever.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # Single-page app: unknown paths (e.g. /students/42 after a refresh) get index.html.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}
