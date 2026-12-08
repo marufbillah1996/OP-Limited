@@ -12,8 +12,11 @@ namespace FeeLedger.Tests.Integration;
 /// every money rule must still hold, because the guarantees live in PostgreSQL.
 /// </summary>
 [Collection(ApiCollection.Name)]
-public class RedisOutageTests(ApiFixture fixture)
+public class RedisOutageTests
 {
+    // The fixture is requested only so that its PostgreSQL container is up; this test builds its own host.
+    public RedisOutageTests(ApiFixture fixture) => ArgumentNullException.ThrowIfNull(fixture);
+
     [Fact]
     public async Task With_redis_down_the_application_still_works_and_still_enforces_the_money_rules()
     {
